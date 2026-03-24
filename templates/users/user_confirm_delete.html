@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete User - PNP Asset Reporting System{% endblock %}
+
+{% block content %}
+<div class="police-header">
+    <h1><i class="fas fa-user-times"></i> Delete User</h1>
+    <p class="lead">Confirm user deletion</p>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="police-card p-4">
+                <div class="text-center mb-4">
+                    <i class="fas fa-exclamation-triangle fa-4x text-warning mb-3"></i>
+                    <h3 class="text-warning">Confirm Deletion</h3>
+                </div>
+
+                <div class="alert alert-danger alert-police">
+                    <h5><i class="fas fa-info-circle"></i> You are about to delete the following user:</h5>
+                    <hr class="border-warning">
+                    <div class="row">
+                        <div class="col-md-4"><strong>Username:</strong></div>
+                        <div class="col-md-8">{{ user.username }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4"><strong>Full Name:</strong></div>
+                        <div class="col-md-8">{{ user.get_full_name|default:"Not specified" }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4"><strong>Email:</strong></div>
+                        <div class="col-md-8">{{ user.email }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4"><strong>Role:</strong></div>
+                        <div class="col-md-8">
+                            <span class="badge {% if user.role == 'admin' %}bg-danger{% else %}bg-info{% endif %}">
+                                {{ user.get_role_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if user.division %}
+                    <div class="row">
+                        <div class="col-md-4"><strong>Division:</strong></div>
+                        <div class="col-md-8">{{ user.division.name }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="alert alert-warning alert-police">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All data associated with this user will be permanently deleted.
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'users:user_list' %}" class="btn btn-outline-police">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

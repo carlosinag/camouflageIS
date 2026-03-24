@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PNP Asset Reporting System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --camouflage-black: #1a1a1a;
+            --camouflage-dark-olive: #2d3a1f;
+            --camouflage-olive-drab: #4a5d23;
+            --camouflage-brown: #654321;
+            --camouflage-tan: #a0826d;
+            --tactical-bronze: #cd7f32;
+            --tactical-light: #f4e4c1;
+            --sidebar-width: 280px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--camouflage-black) 0%, var(--camouflage-dark-olive) 50%, var(--camouflage-olive-drab) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--tactical-light);
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--camouflage-black) 0%, var(--camouflage-dark-olive) 100%);
+            border-right: 3px solid var(--tactical-bronze);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            background: rgba(0,0,0,0.5);
+            padding: 1.5rem;
+            border-bottom: 2px solid var(--tactical-bronze);
+            text-align: center;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .sidebar-shield {
+            width: 40px;
+            height: 40px;
+            background: var(--tactical-bronze);
+            border-radius: 50% 50% 0 0;
+            position: relative;
+            margin-right: 10px;
+            box-shadow: 0 0 10px rgba(205,127,50,0.5);
+        }
+        
+        .sidebar-shield::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 12px solid var(--tactical-bronze);
+        }
+        
+        .sidebar-brand {
+            color: var(--tactical-bronze);
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            background: rgba(0,0,0,0.4);
+            border-bottom: 1px solid rgba(205,127,50,0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .sidebar-user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-user-icon {
+            color: var(--tactical-bronze);
+            margin-right: 10px;
+        }
+        
+        .sidebar-user-name {
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        .sidebar-division {
+            background: var(--tactical-bronze);
+            color: var(--camouflage-black);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+        
+        .sidebar-nav-item {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: var(--tactical-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+        
+        .sidebar-nav-item:hover {
+            background: rgba(205,127,50,0.15);
+            border-left-color: var(--tactical-bronze);
+            color: var(--tactical-bronze);
+            text-shadow: 0 0 5px rgba(205,127,50,0.5);
+        }
+        
+        .sidebar-nav-item.active {
+            background: rgba(205,127,50,0.2);
+            border-left-color: var(--tactical-bronze);
+            color: var(--tactical-bronze);
+        }
+        
+        .sidebar-nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-logout {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1rem 1.5rem;
+            background: rgba(0,0,0,0.5);
+            border-top: 2px solid var(--tactical-bronze);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .content-header {
+            background: rgba(0,0,0,0.6);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid var(--tactical-bronze);
+            backdrop-filter: blur(5px);
+        }
+        
+        .content-body {
+            padding: 2rem;
+        }
+        
+        /* Camouflage Pattern Overlay */
+        .camouflage-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, var(--camouflage-brown) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, var(--camouflage-tan) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, var(--camouflage-olive-drab) 0%, transparent 50%);
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Dark Card Styles */
+        .police-card {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(205,127,50,0.3);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid var(--tactical-bronze);
+            backdrop-filter: blur(5px);
+        }
+        
+        .police-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            border-left-color: var(--tactical-bronze);
+        }
+        
+        .police-header {
+            background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(45,58,31,0.9) 100%);
+            color: var(--tactical-light);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid var(--tactical-bronze);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        
+        .police-header h1 {
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            margin-bottom: 0.5rem;
+            color: var(--tactical-bronze);
+        }
+        
+        .police-badge {
+            background: var(--tactical-bronze);
+            color: var(--camouflage-black);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: bold;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+        }
+        
+        .btn-police {
+            background: linear-gradient(45deg, var(--camouflage-dark-olive), var(--camouflage-olive-drab));
+            color: var(--tactical-light);
+            border: 2px solid var(--tactical-bronze);
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+        }
+        
+        .btn-police:hover {
+            background: linear-gradient(45deg, var(--camouflage-olive-drab), var(--camouflage-brown));
+            color: var(--tactical-bronze);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+            border-color: var(--tactical-bronze);
+        }
+        
+        .btn-outline-police {
+            background: transparent;
+            color: var(--tactical-bronze);
+            border: 2px solid var(--tactical-bronze);
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-police:hover {
+            background: var(--tactical-bronze);
+            color: var(--camouflage-black);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(205,127,50,0.4);
+        }
+        
+        .table-police {
+            background: rgba(0,0,0,0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+        }
+        
+        .table-police thead {
+            background: linear-gradient(135deg, var(--camouflage-brown) 0%, var(--camouflage-olive-drab) 100%);
+            color: var(--tactical-light);
+        }
+        
+        .table-police tbody tr {
+            color: var(--tactical-light);
+            border-bottom: 1px solid rgba(205,127,50,0.1);
+            transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                        color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, box-shadow;
+        }
+        
+        .table-police tbody tr:hover {
+            background: rgba(205,127,50,0.25);
+            color: var(--camouflage-black);
+            font-weight: 500;
+            transform: scale(1.005);
+            box-shadow: 0 4px 12px rgba(205,127,50,0.4);
+        }
+        
+        .table-police tbody tr:hover td {
+            color: var(--camouflage-black);
+            transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .table-police tbody tr:hover .badge {
+            transform: scale(1.05);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+                        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .alert-police {
+            border-left: 4px solid var(--tactical-bronze);
+            background: rgba(0,0,0,0.7);
+            color: var(--tactical-light);
+            backdrop-filter: blur(5px);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(45,58,31,0.9) 100%);
+            color: var(--tactical-light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            border: 2px solid var(--tactical-bronze);
+            backdrop-filter: blur(10px);
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--tactical-bronze);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        /* Mobile Responsiveness */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--tactical-bronze);
+            color: var(--camouflage-black);
+            border: none;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-toggle {
+                display: block;
+            }
+        }
+        
+        /* Form Styling */
+        .form-control, .form-select {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(205,127,50,0.3);
+            color: var(--tactical-light);
+            border-radius: 8px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background: rgba(0,0,0,0.8);
+            border-color: var(--tactical-bronze);
+            box-shadow: 0 0 5px rgba(205,127,50,0.3);
+            color: var(--tactical-light);
+        }
+        
+        .form-label {
+            color: var(--tactical-bronze);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="camouflage-overlay"></div>
+    
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="sidebar-shield"></div>
+                <div class="sidebar-brand">PNP Asset System</div>
+            </div>
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div class="sidebar-user">
+            <div class="sidebar-user-info">
+                <i class="fas fa-user-shield sidebar-user-icon"></i>
+                <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+            </div>
+            {% if user.division %}
+            <div class="sidebar-division">{{ user.division.name }}</div>
+            {% endif %}
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{% url 'reports:dashboard' %}" class="sidebar-nav-item">
+                <i class="fas fa-tachometer-alt"></i> Command Center
+            </a>
+            <a href="{% url 'reports:report_create' %}" class="sidebar-nav-item">
+                <i class="fas fa-plus"></i> File Report
+            </a>
+            <a href="{% url 'reports:report_list' %}" class="sidebar-nav-item">
+                <i class="fas fa-list"></i> All Reports
+            </a>
+            {% if user.is_admin %}
+            <a href="{% url 'reports:reviewed_reports' %}" class="sidebar-nav-item">
+                <i class="fas fa-check-circle"></i> Reviewed Reports
+            </a>
+            <a href="{% url 'users:user_list' %}" class="sidebar-nav-item">
+                <i class="fas fa-users-cog"></i> Manage Users
+            </a>
+            {% endif %}
+        </nav>
+        
+        <div class="sidebar-logout">
+            <a href="{% url 'logout' %}" class="sidebar-nav-item">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+        {% else %}
+        <div class="sidebar-nav">
+            <a href="{% url 'login' %}" class="sidebar-nav-item">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        {% if messages %}
+            <div class="content-header">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show alert-police" role="alert">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="content-body">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-toggle');
+            
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // Set active navigation item
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navItems = document.querySelectorAll('.sidebar-nav-item');
+            
+            navItems.forEach(item => {
+                if (item.getAttribute('href') === currentPath || 
+                    (currentPath.startsWith('/reports/') && item.getAttribute('href').includes('/reports/'))) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

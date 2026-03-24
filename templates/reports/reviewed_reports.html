@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Reviewed Reports - PNP Asset Reporting System{% endblock %}
+
+{% block content %}
+<div class="police-header">
+    <h1>
+        <i class="fas fa-check-circle me-3"></i>Reviewed Reports Compilation
+    </h1>
+    <p class="lead mb-0">Philippine National Police - Reviewed Asset Reports</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-police">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Command Center
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="police-card">
+            <div class="card-header" style="background: linear-gradient(135deg, var(--camouflage-dark-green) 0%, var(--camouflage-green) 100%); color: white;">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>Filter Reports
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" id="filterForm">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="division_filter" class="form-label">Division</label>
+                            <select name="division" id="division_filter" class="form-select">
+                                <option value="">All Divisions</option>
+                                {% for division in divisions %}
+                                    <option value="{{ division.pk }}" {% if request.GET.division == division.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ division.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="date_from" class="form-label">Review Date From</label>
+                            <input type="date" name="date_from" id="date_from" class="form-control" value="{{ request.GET.date_from }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="date_to" class="form-label">Review Date To</label>
+                            <input type="date" name="date_to" id="date_to" class="form-control" value="{{ request.GET.date_to }}">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-police">
+                                <i class="fas fa-search me-1"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'reports:reviewed_reports' %}" class="btn btn-outline-police">
+                                <i class="fas fa-times me-1"></i> Clear Filters
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="police-card">
+            <div class="card-header" style="background: linear-gradient(135deg, var(--camouflage-dark-green) 0%, var(--camouflage-green) 100%); color: white;">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Reviewed Reports ({{ reviewed_reports.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if reviewed_reports %}
+                    <div class="table-responsive">
+                        <table class="table table-police">
+                            <thead style="background: linear-gradient(135deg, var(--camouflage-dark-green) 0%, var(--camouflage-green) 100%); color: white;">
+                                <tr>
+                                    <th><i class="fas fa-hashtag me-1"></i> Report ID</th>
+                                    <th><i class="fas fa-building me-1"></i> Division</th>
+                                    <th><i class="fas fa-user me-1"></i> Submitted By</th>
+                                    <th><i class="fas fa-calendar me-1"></i> Submission Date</th>
+                                    <th><i class="fas fa-user-check me-1"></i> Reviewed By</th>
+                                    <th><i class="fas fa-calendar-check me-1"></i> Review Date</th>
+                                    <th><i class="fas fa-desktop me-1"></i> Computer Units</th>
+                                    <th><i class="fas fa-info-circle me-1"></i> Status</th>
+                                    <th><i class="fas fa-eye me-1"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reviewed_reports %}
+                                <tr>
+                                    <td><span class="police-badge">#{{ report.pk }}</span></td>
+                                    <td><strong>{{ report.division.name }}</strong></td>
+                                    <td>{{ report.submitted_by.get_full_name|default:report.submitted_by.username }}</td>
+                                    <td>{{ report.submission_date|date:"F d, Y H:i" }}</td>
+                                    <td>{{ report.reviewed_by.get_full_name|default:report.reviewed_by.username }}</td>
+                                    <td>{{ report.review_date|date:"F d, Y H:i" }}</td>
+                                    <td><span class="badge bg-info">{{ report.computer_units.count }}</span></td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>{{ report.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'reports:report_detail' report.pk %}" class="btn btn-sm btn-police">
+                                            <i class="fas fa-eye me-1"></i> View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-check fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Reviewed Reports Found</h4>
+                        <p class="text-muted">There are no reviewed reports available at this time.</p>
+                        <a href="{% url 'reports:dashboard' %}" class="btn btn-police">
+                            <i class="fas fa-tachometer-alt me-1"></i> Go to Dashboard
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

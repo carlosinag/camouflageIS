@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}
+        Edit Report - PNP Asset Reporting System
+    {% else %}
+        New Asset Report - PNP Asset Reporting System
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="police-header">
+    <h1>
+        <i class="fas fa-file-alt me-3"></i>
+        {% if object %}
+            Edit Asset Report
+        {% else %}
+            File New Asset Report
+        {% endif %}
+    </h1>
+    <p class="lead mb-0">Philippine National Police - Computer Asset Documentation</p>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="police-card">
+            <div class="card-body">
+                <form method="post" id="reportForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4 p-3" style="background: rgba(255,215,0,0.1); border-radius: 10px; border-left: 4px solid var(--police-accent);">
+                        <h5 class="mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Report Information
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label for="{{ form.remarks.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-comment me-1"></i> {{ form.remarks.label }}
+                                </label>
+                                {{ form.remarks }}
+                                {% if form.remarks.errors %}
+                                    <div class="text-danger mt-1">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        {{ form.remarks.errors }}
+                                    </div>
+                                {% endif %}
+                                <small class="text-muted">Provide any additional notes or special instructions regarding this asset report.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 p-3" style="background: rgba(74,93,35,0.2); border-radius: 10px; border-left: 4px solid var(--police-accent);">
+                        <h5 class="mb-3">
+                            <i class="fas fa-desktop me-2"></i>Computer Units Inventory
+                        </h5>
+                        <div id="formset-container">
+                            {{ formset.management_form }}
+                            
+                            {% for form in formset %}
+                            <div class="card mb-3 computer-unit-form police-card">
+                                <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--camouflage-dark-green) 0%, var(--camouflage-green) 100%); color: white;">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-desktop me-2"></i>Computer Unit {{ forloop.counter }}
+                                    </h6>
+                                    {% if formset.can_delete %}
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeForm(this)">
+                                            <i class="fas fa-trash me-1"></i> Remove
+                                        </button>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    <!-- SECTION -->
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-building me-1"></i> SECTION
+                                            </label>
+                                            {{ form.section }}
+                                            {% if form.section.errors %}
+                                                <div class="text-danger">{{ form.section.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- COMPUTER UNIT (TYPE, NAME) -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-desktop me-1"></i> COMPUTER UNIT - TYPE
+                                            </label>
+                                            {{ form.computer_type }}
+                                            {% if form.computer_type.errors %}
+                                                <div class="text-danger">{{ form.computer_type.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-tag me-1"></i> COMPUTER UNIT - NAME
+                                            </label>
+                                            {{ form.computer_name }}
+                                            {% if form.computer_name.errors %}
+                                                <div class="text-danger">{{ form.computer_name.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- PNP STANDARD APPLICATION -->
+                                    <div class="mb-4 p-3" style="background: rgba(0,123,255,0.1); border-radius: 8px; border-left: 4px solid #007bff;">
+                                        <h6 class="mb-3 fw-bold">
+                                            <i class="fas fa-shield-alt me-2"></i>PNP STANDARD APPLICATION
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-windows me-1"></i> Operating System
+                                                </label>
+                                                {{ form.operating_system }}
+                                                {% if form.operating_system.errors %}
+                                                    <div class="text-danger">{{ form.operating_system.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-certificate me-1"></i> PNP - Certified Information System
+                                                </label>
+                                                {{ form.pnp_certified_is }}
+                                                {% if form.pnp_certified_is.errors %}
+                                                    <div class="text-danger">{{ form.pnp_certified_is.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-virus me-1"></i> Licensed Anti-virus
+                                                </label>
+                                                {{ form.licensed_antivirus }}
+                                                {% if form.licensed_antivirus.errors %}
+                                                    <div class="text-danger">{{ form.licensed_antivirus.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-file-alt me-1"></i> Office Productivity
+                                                </label>
+                                                {{ form.office_productivity }}
+                                                {% if form.office_productivity.errors %}
+                                                    <div class="text-danger">{{ form.office_productivity.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-server me-1"></i> Other PNP Information Systems (IS)/ Applications
+                                                </label>
+                                                {{ form.other_pnp_is }}
+                                                {% if form.other_pnp_is.errors %}
+                                                    <div class="text-danger">{{ form.other_pnp_is.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- PROCESSOR (SERIES, SPEED) -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-microchip me-1"></i> PROCESSOR - SERIES
+                                            </label>
+                                            {{ form.processor_series }}
+                                            {% if form.processor_series.errors %}
+                                                <div class="text-danger">{{ form.processor_series.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-tachometer-alt me-1"></i> PROCESSOR - SPEED
+                                            </label>
+                                            {{ form.processor_speed }}
+                                            {% if form.processor_speed.errors %}
+                                                <div class="text-danger">{{ form.processor_speed.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- MEMORY (FREQUENCY, CAPACITY) -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-memory me-1"></i> MEMORY - FREQUENCY
+                                            </label>
+                                            {{ form.memory_frequency }}
+                                            {% if form.memory_frequency.errors %}
+                                                <div class="text-danger">{{ form.memory_frequency.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-database me-1"></i> MEMORY - CAPACITY
+                                            </label>
+                                            {{ form.memory_capacity }}
+                                            {% if form.memory_capacity.errors %}
+                                                <div class="text-danger">{{ form.memory_capacity.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- HARD DISK (CONNECTOR, SIZE) -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-hdd me-1"></i> HARD DISK - CONNECTOR
+                                            </label>
+                                            {{ form.hard_disk_connector }}
+                                            {% if form.hard_disk_connector.errors %}
+                                                <div class="text-danger">{{ form.hard_disk_connector.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-expand me-1"></i> HARD DISK - SIZE
+                                            </label>
+                                            {{ form.hard_disk_size }}
+                                            {% if form.hard_disk_size.errors %}
+                                                <div class="text-danger">{{ form.hard_disk_size.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- VIDEO CARD (GRAPHICS ADAPTER, CAPACITY) -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-video me-1"></i> VIDEO CARD - GRAPHICS ADAPTER
+                                            </label>
+                                            {{ form.graphics_adapter }}
+                                            {% if form.graphics_adapter.errors %}
+                                                <div class="text-danger">{{ form.graphics_adapter.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-chart-bar me-1"></i> VIDEO CARD - CAPACITY
+                                            </label>
+                                            {{ form.graphics_capacity }}
+                                            {% if form.graphics_capacity.errors %}
+                                                <div class="text-danger">{{ form.graphics_capacity.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- MONITOR (TYPE, SIZE) -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-desktop me-1"></i> MONITOR - TYPE
+                                            </label>
+                                            {{ form.monitor_type }}
+                                            {% if form.monitor_type.errors %}
+                                                <div class="text-danger">{{ form.monitor_type.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-ruler-combined me-1"></i> MONITOR - SIZE
+                                            </label>
+                                            {{ form.monitor_size }}
+                                            {% if form.monitor_size.errors %}
+                                                <div class="text-danger">{{ form.monitor_size.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- ACQUISITION TYPE & YEAR ACQUIRED -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-shopping-cart me-1"></i> ACQUISITION TYPE
+                                            </label>
+                                            {{ form.acquisition_type }}
+                                            {% if form.acquisition_type.errors %}
+                                                <div class="text-danger">{{ form.acquisition_type.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-calendar me-1"></i> YEAR ACQUIRED
+                                            </label>
+                                            {{ form.year_acquired }}
+                                            {% if form.year_acquired.errors %}
+                                                <div class="text-danger">{{ form.year_acquired.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- REMARKS (STATUS) -->
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-comment me-1"></i> REMARKS (STATUS)
+                                            </label>
+                                            {{ form.status_remarks }}
+                                            {% if form.status_remarks.errors %}
+                                                <div class="text-danger">{{ form.status_remarks.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- SERIAL NUMBER - CPU/SYSTEM UNIT -->
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-barcode me-1"></i> SERIAL NUMBER - CPU/SYSTEM UNIT
+                                            </label>
+                                            {{ form.serial_number }}
+                                            {% if form.serial_number.errors %}
+                                                <div class="text-danger">{{ form.serial_number.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- ISSUED TO & VIBER NUMBER -->
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-user me-1"></i> ISSUED TO
+                                            </label>
+                                            {{ form.issued_to }}
+                                            {% if form.issued_to.errors %}
+                                                <div class="text-danger">{{ form.issued_to.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-phone me-1"></i> VIBER NUMBER
+                                            </label>
+                                            {{ form.viber_number }}
+                                            {% if form.viber_number.errors %}
+                                                <div class="text-danger">{{ form.viber_number.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- CYBEREASON INSTALLATION ERROR -->
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-shield-virus me-1"></i> CYBEREASON INSTALLATION ERROR
+                                            </label>
+                                            {{ form.cybereason_installation }}
+                                            {% if form.cybereason_installation.errors %}
+                                                <div class="text-danger">{{ form.cybereason_installation.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- {% if formset.can_delete %}
+                                        {{ form.DELETE }}
+                                    {% endif %} -->
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="button" class="btn btn-police" onclick="addForm()">
+                                <i class="fas fa-plus me-1"></i> Add Computer Unit
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-police btn-lg">
+                            <i class="fas fa-save me-1"></i> 
+                            {% if object %}
+                                Update Report
+                            {% else %}
+                                Submit Report
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+var formCount = {{ formset.total_form_count }};
+var emptyFormHtml = '<div class="card mb-3 computer-unit-form police-card">' +
+    '<div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--camouflage-dark-green) 0%, var(--camouflage-green) 100%); color: white;">' +
+    '<h6 class="mb-0">' +
+    '<i class="fas fa-desktop me-2"></i>Computer Unit __prefix__' +
+    '</h6>' +
+    '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeForm(this)">' +
+    '<i class="fas fa-trash me-1"></i> Remove' +
+    '</button>' +
+    '</div>' +
+    '<div class="card-body">' +
+    '<!-- Form fields will be populated by JavaScript -->' +
+    '</div>' +
+    '</div>';
+
+function addForm() {
+    const formContainer = document.getElementById('formset-container');
+    const existingForms = formContainer.querySelectorAll('.computer-unit-form');
+    const nextFormNumber = existingForms.length + 1;
+    
+    const newForm = document.createElement('div');
+    newForm.innerHTML = emptyFormHtml.replace(/__prefix__/g, nextFormNumber);
+    
+    // Clone the first form's fields
+    const firstForm = document.querySelector('.computer-unit-form');
+    const newFormFields = newForm.querySelector('.card-body');
+    newFormFields.innerHTML = firstForm.querySelector('.card-body').innerHTML;
+    
+    // Update form field names and IDs
+    const inputs = newFormFields.querySelectorAll('input, select, textarea');
+    inputs.forEach(function(input) {
+        input.name = input.name.replace(/form-\d+/g, 'form-' + formCount);
+        input.id = input.id.replace(/form-\d+/g, 'form-' + formCount);
+        input.value = '';
+    });
+    
+    formContainer.appendChild(newForm.firstElementChild);
+    
+    // Update management form
+    document.getElementById('id_form-TOTAL_FORMS').value = formCount + 1;
+    formCount++;
+}
+
+function removeForm(button) {
+    const form = button.closest('.computer-unit-form');
+    form.remove();
+    
+    // Update management form
+    const totalForms = document.querySelectorAll('.computer-unit-form').length;
+    document.getElementById('id_form-TOTAL_FORMS').value = totalForms;
+}
+
+// Add form-control class to all form fields
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input[type="text"], input[type="number"], select, textarea');
+    inputs.forEach(input => {
+        input.classList.add('form-control');
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}
